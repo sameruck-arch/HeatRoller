@@ -34,6 +34,8 @@
 
 #include "../pins.h"
 
+extern void cntup(void);
+void (*IO_RC0_InterruptHandler)(void);
 
 void PIN_MANAGER_Initialize(void)
 {
@@ -46,14 +48,14 @@ void PIN_MANAGER_Initialize(void)
     /**
     TRISx registers
     */
-    TRISA = 0x3E;
+    TRISA = 0x18;
     TRISC = 0x3F;
 
     /**
     ANSELx registers
     */
-    ANSELA = 0x36;
-    ANSELC = 0x3F;
+    ANSELA = 0x30;
+    ANSELC = 0x3E;
 
     /**
     WPUx registers
@@ -94,14 +96,57 @@ void PIN_MANAGER_Initialize(void)
     IOCAN = 0x0;
     IOCAF = 0x0;
     IOCCP = 0x0;
-    IOCCN = 0x0;
+    IOCCN = 0x1;
     IOCCF = 0x0;
 
+    IO_RC0_SetInterruptHandler(IO_RC0_DefaultInterruptHandler);
+
+    // Enable INTCONbits.IOCIE interrupt ; 
 
 }
   
 void PIN_MANAGER_IOC(void)
-{
+{   
+
+    // interrupt on change for pin IO_RC0}
+    if(IOCCFbits.IOCCF0 == 1)
+    {
+        IOCCFbits.IOCCF0 = 0;
+        IO_RC0_ISR();  
+    }
+}
+   
+/**
+   IO_RC0 Interrupt Service Routine
+*/
+void IO_RC0_ISR(void) {
+
+    // Add custom IOCCF0 code
+    cntup();
+
+    // Call the interrupt handler for the callback registered at runtime
+    if(IO_RC0_InterruptHandler)
+    {
+        IO_RC0_InterruptHandler();
+    }
+
+        
+
+}
+
+/**
+  Allows selecting an interrupt handler for IOCCF0 at application runtime
+*/
+void IO_RC0_SetInterruptHandler(void (* InterruptHandler)(void)){
+    IO_RC0_InterruptHandler = InterruptHandler;
+}
+
+/**
+  Default interrupt handler for IOCCF0
+*/
+void IO_RC0_DefaultInterruptHandler(void){
+    // add your IO_RC0 interrupt custom code
+    // or set custom function using IO_RC0_SetInterruptHandler()
 }
 /**
  End of File

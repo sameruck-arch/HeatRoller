@@ -35,35 +35,53 @@
 */
 #include <stdio.h>
 #include <stdlib.h>
-#include "mcc_generated_files/system/system.h"
+#include "./mcc_generated_files/system/pins.h"
+#include "./mcc_generated_files/system/system.h"
 
 /*
     Main application
 */
+unsigned char num = 0;
 
-//__CONFIG(FOSC_INTOSC & WDTE_OFF & PWRTE_OFF & MCLRE_ON & CP_OFF
-//        & CPD_OFF & BOREN_ON & CLKOUTEN_OFF & IESO_OFF & FCMEN_OFF);
-//__CONFIG(WRT_OFF & PLLEN_OFF & STVREN_OFF & LVP_OFF);
+__CONFIG(FOSC_INTOSC & WDTE_OFF & PWRTE_ON & MCLRE_ON & CP_OFF
+        & CPD_OFF & BOREN_ON & CLKOUTEN_OFF & IESO_OFF & FCMEN_OFF);
+__CONFIG(WRT_OFF & PLLEN_OFF & STVREN_OFF & LVP_OFF);
 /*
  * 
  */
+
+void cntup(void)
+{
+    num++;
+}
+
 int main(void)
 {
-    int a = 0;
+    unsigned int ite = 0;
 
     SYSTEM_Initialize();
-    OSCCON = 0x72;                      // 8MHz PLL Off
 
     while(1){
-        if(a > 5000){         // S1オンの場合
-            PORTAbits.RA1 = 0;          // D1消灯
-            PORTA = 0x07;               // D2,3,4点灯
+        if((num >> 0) & 0x01){
+            IO_RA0_LAT = 1;
+        }else{
+            IO_RA0_LAT = 0;
         }
-        else{                           // S1オフの場合
-            PORTAbits.RA1 = 1;          // D1点灯
-            PORTA = 0x00;               // D2,3,4消灯
+        if((num >> 1) & 0x01){
+            IO_RA1_LAT = 1;
+        }else{
+            IO_RA1_LAT = 0;
         }
-        a = (a+1) > 10000 ? 0 : a+1;
+        if((num >> 2) & 0x01){
+            IO_RA2_LAT = 1;
+        }else{
+            IO_RA2_LAT = 0;
+        }
+        if((num >> 3) & 0x01){
+            IO_RA5_LAT = 1;
+        }else{
+            IO_RA5_LAT = 0;
+        }
     }
 
 }

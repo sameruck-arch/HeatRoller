@@ -34,7 +34,7 @@
 #include "../../system/interrupt.h"
 #include "../../system/system.h"
 #include "../pins.h"
-
+extern void cntup(void);
 void (*INT_InterruptHandler)(void);
 
 void  INTERRUPT_Initialize (void)
@@ -47,8 +47,32 @@ void  INTERRUPT_Initialize (void)
     INT_SetInterruptHandler(INT_DefaultInterruptHandler);
     // EXT_INT_InterruptEnable();
 
+    INTCONbits.IOCIE = 1;
+    INTCONbits.PEIE = 1;
+    INTCONbits.GIE = 1; 
 }
 
+/**
+ * @ingroup interrupt
+ * @brief Services the Interrupt Service Routines (ISR) of enabled interrupts and is called every time an interrupt is triggered.
+ * @pre Interrupt Manager is initialized.
+ * @param None.
+ * @return None.
+ */
+void __interrupt() INTERRUPT_InterruptManager (void)
+{
+    
+    // interrupt handler
+    if(INTCONbits.IOCIE == 1 && INTCONbits.IOCIF == 1)
+    {   
+        PIN_MANAGER_IOC();
+        INTCONbits.IOCIF = 0;
+    }
+    else
+    {
+        //Unhandled Interrupt
+    }
+}
 
 void INT_ISR(void)
 {
@@ -75,6 +99,10 @@ void INT_SetInterruptHandler(void (* InterruptHandler)(void)){
 void INT_DefaultInterruptHandler(void){
     // add your INT interrupt custom code
     // or set custom function using INT_SetInterruptHandler()
+    if(PORTA){PORTA= 0x00;}
+        else{PORTA = 0x27;}
+    INTERRUPT_PeripheralInterruptEnable();
+    INTERRUPT_GlobalInterruptEnable();
 }
 /**
  End of File
