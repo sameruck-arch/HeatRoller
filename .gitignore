@@ -1,0 +1,5 @@
+.vscode/HeatRoller2.mplab.json
+.vscode/settings.json
+dist/default/
+build/default/
+cmake/
